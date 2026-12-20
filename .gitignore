@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.log
+*.tmp
+*.bak
+.idea/
+.vscode/
+随页-*.html
+随页-*.json

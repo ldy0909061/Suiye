@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>随页 · 离线文稿</title>
+<style>{{styles}}</style>
+</head>
+<body inert spellcheck="false"><div id="loading">正在打开本机文稿…</div>
+<header>
+<div class="row brand"><svg viewBox="0 0 32 32" style="stroke:none"><rect x="1" y="1" width="30" height="30" rx="8" fill="#16735e"/><path d="M7 9.5 20 6v15L7 25Z" fill="#94d4b2"/><path d="M11 7h14v13l-5 5h-9Z" fill="#fff"/><path d="M20 25v-5h5" fill="#9ad7bd"/><path d="M14 12h8m-8 4h5" stroke="#16735e"/></svg>随页</div>
+<i class="sep"></i>
+<button id="openLocal" data-i="folder" title="打开文件"><span>打开文件</span></button>
+<button id="library" title="保存在当前浏览器中的文稿，包括已关闭的标签" aria-expanded="false" data-i="side"><span class="label">本机文稿</span></button>
+<button id="paste" title="粘贴为新页" data-i="paste"><span class="pasteLabel">粘贴为新页</span></button>
+<div class="grow"></div>
+<button id="tools" title="文本工具" data-i="wand"><span class="wide">文本工具</span></button>
+<button id="copy" title="复制全文" data-i="copy"><span class="label">复制全文</span></button>
+<button id="save" title="保存" data-i="disk"><span class="saveText">保存</span></button>
+<button id="saveAs" title="另存为" data-i="save"><span class="optional">另存为</span></button>
+<i class="sep"></i>
+<button id="backup" title="文件与备份" data-i="box"><span class="wide">备份</span></button>
+<button id="find" class="icon" title="查找" data-i="search"></button>
+<button id="prefs" class="icon" title="编辑设置" data-i="prefs"></button>
+</header>
+<input id="file" type="file" aria-label="打开本地文本文件" accept="text/*,.txt,.md,.markdown,.csv,.tsv,.log,.json,.jsonl,.ini,.conf,.xml,.yaml,.yml,.sql,.srt,.html,.js,.css,.py,.cs" hidden multiple>
+<main>
+<aside hidden id="drawer">
+<div class="row heading"><h2 class="grow" id="sideTitle">本机文稿</h2><button class="icon" id="hide" title="收起" data-i="x"></button></div>
+<div class="localInfo">这里保留浏览器副本。橙点表示尚未存盘，红色叹号表示写入暂停。</div><label class="filter"><span data-i="search"></span><input type="search" id="filter" autocomplete="off" placeholder="搜索标题和正文" aria-label="搜索标题和正文"></label>
+<button class="newnote" id="newnote" data-i="plus">新建空白页</button><div id="notes"></div>
+<div class="sidefoot"><button id="trash" data-i="bin">回收站</button><button id="import" data-i="folder">打开文件</button></div>
+
+</aside>
+<section>
+<nav><div id="tabs" role="tablist" aria-label="已打开的文稿"></div><button id="add" class="icon" title="新建空白页" data-i="plus"></button><div class="grow"></div><button id="newMD" title="新建 Markdown 文档" data-i="mdFile">新建 MD</button><button id="versions" title="本页历史版本" data-i="clock"><span class="optional">历史</span></button><button id="all" class="icon" title="查找所有文稿" data-i="down"></button></nav>
+<div id="docBar" hidden>
+<div class="row" id="formatRow">
+<div id="format" class="row">
+<select id="mdBlock" title="段落样式" aria-label="段落样式"><option value="0">正文</option><option value="1">一级标题</option><option value="2">二级标题</option><option value="3">三级标题</option><option value="4">四级标题</option><option value="5">五级标题</option><option value="6">六级标题</option></select>
+<i class="sep"></i>
+<button data-md="bold" title="加粗"><b>B</b></button><button data-md="italic" title="斜体"><i>I</i></button><button data-md="strike" title="删除线"><s>S</s></button>
+<button data-md="code" title="行内代码" data-i="code"></button>
+<button data-md="link" title="链接" data-i="mdLink"></button>
+<i class="sep"></i>
+<button data-md="bulletList" title="无序列表" data-i="list"></button><button data-md="orderedList" title="有序列表" data-i="ordered"></button><button data-md="taskList" title="待办清单" data-i="todo"></button>
+<button data-md="blockquote" title="引用" data-i="quote"></button>
+<button data-md="codeBlock" title="代码块" data-i="codebox"></button>
+<button data-md="table" title="插入表格" data-i="grid"></button>
+<button data-md="hr" title="分隔线" data-i="rule"></button>
+<i class="sep"></i><button data-md="unset" title="清除格式" data-i="clearType"></button><button data-md="undo" title="撤销" data-i="turnBack"></button><button data-md="redo" title="重做" data-i="turnFwd"></button>
+</div>
+<span id="mdDescription" class="ellipsis"></span>
+<div class="grow"></div>
+<div id="views" class="row"><button data-view="edit">编辑</button><button data-view="preview">预览</button><button data-view="source">源码</button></div>
+</div>
+<div id="tableActions" class="row" hidden>
+<span>表格</span><button data-md="row">＋ 行</button><button data-md="column">＋ 列</button><button data-md="removeRow">删行</button><button data-md="removeColumn">删列</button><button data-md="removeTable">删除表格</button>
+</div>
+</div>
+<div id="findbar" class="row" hidden><input type="search" id="needle" autocomplete="off" placeholder="在本页查找" aria-label="在本页查找"><span id="matches"></span><button class="icon" id="prev" title="上一处（Shift + Enter）" data-i="up"></button><button class="icon" id="next" title="下一处" data-i="down"></button><button id="replaceToggle" aria-expanded="false">替换</button><button class="icon" id="end" title="结束查找" data-i="x"></button></div>
+<div class="row" id="replacer" hidden><input id="replacement" type="text" aria-label="替换为" placeholder="替换为"><button id="replaceOne">替换一个</button><button id="replaceAll" class="strong">全部替换</button></div>
+<div id="editors"><div id="blank" hidden><span><kbd id="mod1">Ctrl</kbd> <kbd>V</kbd> 粘贴纯文本</span><span><kbd id="mod2">Ctrl</kbd> <kbd>↵</kbd> 新建标签</span><span>双击标签改名</span></div></div>
+</section>
+</main>
+<footer><span class="ellipsis" id="diskLabel" role="status"></span><button id="retryDisk" class="strong" hidden>授权并保存</button><button id="status" title="查看本地保存情况及备份选项"></button><span id="live" role="status" class="sr"></span><div class="grow"></div><span class="minor" id="pos"></span><span id="count"></span><button id="wrap" data-i="wrap"></button><button id="size" class="minor" title="编辑设置"></button></footer>
+<div id="settings" hidden>
+<div class="row"><h2 class="grow">编辑设置</h2><button id="finish" class="icon" data-i="x" title="收起设置"></button></div>
+<label>外观<select id="theme"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
+<label>字体<select id="font"><option value="normal">系统字体</option><option value="mono">等宽字体</option></select></label>
+<label>字号<span class="row"><button id="small" class="icon" data-i="minus" title="缩小"></button><span id="px"></span><button id="big" class="icon" data-i="plus" title="放大"></button></span></label>
+<label>自动保存到磁盘<input id="autoDisk" type="checkbox"></label>
+<small id="autoHint">停笔 1 秒或切换标签时写入已授权的原文件。</small>
+<label>自动换行<input id="wrapping" type="checkbox"></label>
+<label>宽松行距<input id="spacious" type="checkbox"></label>
+<label>选中标签的颜色<select id="tint"><option value="jade">松绿</option><option value="blue">雾蓝</option><option value="amber">琥珀</option><option value="rose">莓红</option><option value="violet">紫藤</option></select></label>
+<p>拖动标签排序，双击改名，右键管理。关闭标签会保留文稿。<br>橙点表示未存盘，红色叹号表示写入暂停。未关联文件的文稿请先点「保存」。</p>
+<button class="strong" id="keys" data-i="keys">快捷键与使用说明</button>
+</div>
+<dialog id="saveDialog" aria-labelledby="saveTitle">
+<form id="saveForm" autocomplete="off">
+<h2 id="saveTitle">另存为文本文件</h2>
+<label for="fileName">文件名</label>
+<input id="fileName" type="text" spellcheck="false" autocomplete="off" aria-describedby="nameError saveHint">
+<p id="nameError" class="destr" role="alert" hidden></p>
+<p id="saveHint">自动补全 .txt 后缀，以 UTF-8 格式下载副本。原文件和标签名保持不变。</p>
+<div class="row"><button id="cancelSave" type="button" data-close>取消</button><button type="submit" class="strong" id="confirmSave" data-i="save">保存</button></div>
+</form>
+</dialog>
+<dialog id="dialog"><form id="form"><h2 id="question"></h2><p id="explain"></p><input id="answer" autocomplete="off" type="text" maxlength="100" aria-label="文稿名称"><div class="row"><button type="button" id="cancel">取消</button><button id="accept" class="strong">确定</button></div></form></dialog>
+<div id="menu" class="menu" hidden></div>
+<dialog id="vault" aria-labelledby="vaultTitle">
+<div class="head"><h2 id="vaultTitle">文件与备份</h2><button class="icon" data-i="x" title="关闭" data-close></button></div>
+<p id="summary"></p>
+<button id="pack" class="option strong" data-i="box"><span>打包为独立 HTML<small>把编辑器与文稿一起下载，在另一台电脑双击打开</small></span></button>
+<button id="jsonOut" class="option" data-i="save"><span>导出 JSON 备份<small>包含文稿、标签顺序、光标位置和偏好设置</small></span></button>
+<label><input type="checkbox" id="includeOld">同时打包历史版本和回收站</label>
+<p class="notice">备份是未加密的快照。备份不携带磁盘文件的写入权限，带走最新内容前请重新打包。清理浏览器数据、使用隐私窗口或移动文件，都可能影响本机文稿。</p>
+<button id="jsonIn" class="option" data-i="upload"><span>从备份导入<small>选择随页 JSON 或 HTML，合并为新文稿，保留现有内容</small></span></button>
+<button id="openFile" class="option" data-i="folder"><span>打开本地文本文件<small>每个文件最多 5 MB，支持关联原文件的浏览器可直接保存</small></span></button>
+<button id="retry" class="option" data-i="undo" hidden>重新尝试保存</button>
+</dialog>
+<input type="file" hidden id="restoreFile" accept=".json,.html,.htm">
+<dialog id="archive" aria-labelledby="archTitle">
+<div class="head"><h2 id="archTitle">历史版本</h2><button class="icon" data-i="x" title="关闭" data-close></button></div>
+<small id="versionName" class="ellipsis"></small>
+<select id="versionList" aria-label="历史版本"></select><pre id="preview"></pre>
+<p>每页最多保留最近 20 个版本。批量修改前会保留原文。恢复前也会保留当前内容。</p>
+<div class="row"><button id="snapshot" data-i="disk">保存当前版本</button><button id="rollBack" class="strong">恢复此版本</button></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="head"><h2 id="guideTitle">快捷键与使用说明</h2><button class="icon" data-i="x" title="关闭" data-close></button></div>
+<div id="commands"></div>
+<p>点「新建 MD」或打开 .md 文件，直接使用工具栏设置格式。选中文字可快速加粗或添加链接。预览为只读，源码可修改 Markdown 标记。内容保存为 Markdown。图片以离线引用显示。</p><p>「打开文件」支持多选 UTF-8、带字节序标记的 UTF-16 和常见 GBK 文本，单个文件最大 5 MB。打开后从第一行开始阅读。</p>
+<p>关闭标签后可在「本机文稿」里找回。右键标签可以收藏、重命名或移到回收站。文本工具优先处理选中的文字，未选中时处理整页。</p>
+<p>浏览器持续保存副本。开启磁盘自动保存后，桌面版 Chrome、Edge 中已关联且有权限的文件会在停止输入 1 秒后或切换标签时写回。首次保存新文稿时请选择目标路径。橙色圆点表示还有更改未写入磁盘，红色叹号表示写入暂停。其他浏览器可能只能下载 TXT 副本。若浏览器限制剪贴板访问，可用系统快捷键复制或粘贴。</p>
+</dialog>
+
+<div id="floatFormat" hidden class="row"><button data-md="bold" title="加粗"><b>B</b></button><button data-md="italic" title="斜体"><i>I</i></button><button data-md="strike" title="删除线"><s>S</s></button><i class="sep"></i><button data-md="link" data-i="mdLink" title="链接"></button><button data-md="code" data-i="code" title="行内代码"></button></div>
+<dialog id="mdLinkDialog"><form id="mdLinkForm">
+<h2>编辑链接</h2>
+<label>显示文字<input type="text" autocomplete="off" id="mdLinkLabel" placeholder="输入标题或使用网址"></label>
+<label>链接地址<input type="text" autocomplete="off" id="mdLinkAddress" placeholder="https://"></label>
+<p>可填写网页地址、邮件地址、锚点或相对路径。离线编辑器不会自动访问链接。</p>
+<div class="row"><button type="button" id="unlink" class="destr">移除链接</button><button type="button" data-close>取消</button><button class="strong">确定</button></div>
+</form></dialog>
+<div id="toast" hidden role="status"></div>
+<script type="application/json" id="licenses">{{licenses}}</script>
+<script id="docEngine">{{engine}}</script>
+<script type="application/json" id="bundle">null</script>
+<script>{{app}}</script>
+</body>
+</html>
